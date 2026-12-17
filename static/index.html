@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncidentMind: on-call memory</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/vendor/marked.min.js"></script>
+<script src="/static/vendor/purify.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◎</span>
+    <div>
+      <h1>IncidentMind</h1>
+      <p>The on-call agent that remembers every incident your team has fixed.</p>
+    </div>
+  </div>
+  <div id="status" class="status">Connecting to Hindsight…</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. An alert just fired</h2>
+    <div class="examples">
+      <span>Try:</span>
+      <button class="chip" data-ex="db">DB connections maxed</button>
+      <button class="chip" data-ex="oom">Pods OOMKilled at 1 AM</button>
+      <button class="chip" data-ex="tls">Acquirer TLS errors</button>
+      <button class="chip" data-ex="redis">Users logged out</button>
+    </div>
+    <label for="alert">Alert, symptoms and logs</label>
+    <textarea id="alert" rows="5" placeholder="Paste the alert, error messages and anything you have noticed…"></textarea>
+    <div class="row">
+      <label for="service">Service</label>
+      <select id="service">
+        <option value="">Unknown</option>
+        <option>payments-api</option>
+        <option>checkout-web</option>
+        <option>ledger-db</option>
+        <option>redis-cache</option>
+        <option>auth-service</option>
+        <option>notification-worker</option>
+      </select>
+      <button id="triage" class="primary">Triage with and without memory</button>
+    </div>
+  </section>
+
+  <section class="compare">
+    <article class="card result" id="nomem">
+      <h2>Without memory <small>a generic LLM bot</small></h2>
+      <div class="body muted">Run a triage to compare.</div>
+    </article>
+    <article class="card result mem" id="withmem">
+      <h2>With Hindsight memory <small>IncidentMind</small></h2>
+      <div class="body muted">Run a triage to compare.</div>
+      <details id="recalled" hidden>
+        <summary>What it recalled from Hindsight (<span id="nrecalled">0</span>)</summary>
+        <ol id="memlist"></ol>
+      </details>
+      <div id="feedback" class="feedback" hidden>
+        <span>Did this help?</span>
+        <input id="fbnote" placeholder="Optional note, e.g. 'rollback did not help, it was PgBouncer'">
+        <button data-helpful="true">It worked</button>
+        <button data-helpful="false">It didn't work</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="card">
+    <h2>2. Log how you fixed it <small>IncidentMind retains this, so next time it knows</small></h2>
+    <form id="resolve">
+      <div class="grid">
+        <label>Root cause<textarea name="root_cause" rows="3" required></textarea></label>
+        <label>What fixed it<textarea name="fix" rows="3" required></textarea></label>
+      </div>
+      <div class="row">
+        <label>Resolved by <input name="resolved_by" required placeholder="Your name"></label>
+        <label>Minutes to resolve <input name="minutes" type="number" min="0"></label>
+        <button class="primary" type="submit">Save to team memory</button>
+      </div>
+    </form>
+  </section>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<footer>Memory by <a href="https://github.com/vectorize-io/hindsight">Hindsight</a> · LLM via Groq</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
